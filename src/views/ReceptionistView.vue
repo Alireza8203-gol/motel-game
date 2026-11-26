@@ -60,6 +60,12 @@
     >
       <DocumentCard v-if="activeTool.id === 'id'" :fields="idFields" />
       <DocumentCard v-else-if="activeTool.id === 'form'" :fields="formFields" />
+      <ShortAnswerInput
+        v-else-if="activeTool.id === 'note'"
+        :expectation="requestExpectation"
+        prompt="Write down what the guest needs. Use short words."
+        @submitted="typedInputs.push($event)"
+      />
       <MotelComputer
         v-else
         :reservations="scenario.reservations"
@@ -128,8 +134,11 @@ import RetroButton from "@/components/retro/RetroButton.vue";
 import RetroSheet from "@/components/retro/RetroSheet.vue";
 import DocumentCard from "@/features/documents/DocumentCard.vue";
 import MotelComputer from "@/features/motel-computer/MotelComputer.vue";
+import ShortAnswerInput from "@/features/language/ShortAnswerInput.vue";
 import { evaluateDecision } from "@/features/receptionist/evaluateDecision";
 import { checkRoom, rejectionMessages } from "@/features/booking/bookingRules";
+import { buildRequestExpectation } from "@/features/receptionist/requestExpectation";
+import type { AnswerAttempt } from "@/types/language";
 import {
   getCustomerById,
   getRoomById,
@@ -143,8 +152,6 @@ import type {
   Room,
 } from "@/types/content";
 
-type ToolId = "id" | "form" | "computer";
-
 const router = useRouter();
 const setup = useGameSetupStore();
 
@@ -152,13 +159,15 @@ const scenario = getScenarioById("straightforward-01");
 if (!scenario) throw new Error("Scenario not found");
 const customer = getCustomerById(scenario.customerId);
 
+type ToolId = "id" | "form" | "computer" | "note";
+
 // --- Tools (ID, form, computer) ---
 const tools: { id: ToolId; label: string; icon: string; title: string }[] = [
   { id: "id", label: "ID", icon: "🪪", title: "Guest ID" },
   { id: "form", label: "Form", icon: "📋", title: "Request form" },
   { id: "computer", label: "Computer", icon: "🖥️", title: "Motel computer" },
+  { id: "note", label: "Note", icon: "📝", title: "Booking note" },
 ];
-
 const activeToolId = ref<ToolId | null>(null);
 const activeTool = computed(
   () => tools.find((t) => t.id === activeToolId.value) ?? null,
@@ -242,6 +251,9 @@ const canConfirm = computed(
     chosenDecision.value !== null &&
     (!needsRoom.value || chosenRoomId.value !== null),
 );
+
+const requestExpectation = buildRequestExpectation(scenario.request);
+const typedInputs = ref<AnswerAttempt[]>([]); // saved now, used by the report later
 
 function confirm() {
   if (!chosenDecision.value) return;
@@ -327,7 +339,7 @@ function closeDecision() {
 
 .desk__toolbar {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
 }
 
@@ -338,6 +350,7 @@ function closeDecision() {
   justify-content: center;
   gap: 4px;
   padding: 8px 4px;
+  font-size: 0.8rem;
 }
 
 .desk__icon {
