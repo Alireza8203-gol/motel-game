@@ -22,7 +22,24 @@ export type ScenarioPattern =
   | "no_suitable_option";
 
 export type Decision = "approve" | "alternative" | "clarify" | "reject";
-export type DocumentType = "id" | "form";
+export type DocumentType = "id" | "form" | "confirmation";
+
+export type FormFieldKey =
+  | "guestCount"
+  | "checkIn"
+  | "checkOut"
+  | "numberOfNights"
+  | "budgetPerNight"
+  | "requiredFacilities";
+
+export interface ReservationConfirmation {
+  reference: string;
+  guestName: string;
+  roomId: string;
+  guestCount: number;
+  checkIn: string;
+  checkOut: string;
+}
 
 export interface Room {
   id: string;
@@ -80,6 +97,8 @@ export interface Scenario {
   complication?: LocalizedText;
   request: AccommodationRequest;
   expectedOutcomes: ExpectedOutcome[];
+  confirmation?: ReservationConfirmation; // the paper that can disagree with the form
+  blankFormFields?: FormFieldKey[]; // left empty on the form, so the player must ask
 }
 
 export interface CampaignDay {

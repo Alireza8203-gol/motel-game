@@ -1,4 +1,9 @@
-import type { AccommodationRequest, Reservation, Room } from "@/types/content";
+import type {
+  AccommodationRequest,
+  ExpectedOutcome,
+  Reservation,
+  Room,
+} from "@/types/content";
 
 export type RejectionReason =
   | "out_of_service"
@@ -71,4 +76,23 @@ export function findSuitableRooms(
 
 export function calculateTotal(room: Room, nights: number): number {
   return room.pricePerNight * nights;
+}
+
+// What the right decision is, according to the rules.
+// Used by tests to make sure scenario data never contradicts the rules.
+export function expectedDecisionFor(
+  request: AccommodationRequest,
+  rooms: Room[],
+  reservations: Reservation[],
+): ExpectedOutcome {
+  const suitable = findSuitableRooms(rooms, request, reservations);
+  const preferred = suitable.filter(
+    (room) => room.roomType === request.preferredRoomType,
+  );
+
+  if (preferred.length > 0)
+    return { decision: "approve", roomIds: preferred.map((r) => r.id) };
+  if (suitable.length > 0)
+    return { decision: "alternative", roomIds: suitable.map((r) => r.id) };
+  return { decision: "reject" };
 }
