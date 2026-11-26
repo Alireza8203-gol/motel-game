@@ -1,0 +1,44 @@
+:root {
+  --color-bg: #e8dfc8;
+  --color-surface: #d6ccb4;
+  --color-ink: #2b2a26;
+  --color-title: #4a7c78;
+  --color-accent: #b5533c;
+  --bevel-light: #fffaf0;
+  --bevel-dark: #8a8270;
+  --font-main: 'Courier New', ui-monospace, monospace;
+  --tap-size: 48px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-main);
+  font-size: 16px;
+  overflow-x: hidden;
+}
+
+.screen {
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
