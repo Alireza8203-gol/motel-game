@@ -6,7 +6,12 @@ import { recognizer } from "@/services/language/recognizer";
 describe("buildRequestExpectation", () => {
   for (const scenario of getScenarios()) {
     describe(scenario.id, () => {
-      const expectation = buildRequestExpectation(scenario.request);
+      const expectation = buildRequestExpectation(scenario.request, [
+        "guests",
+        "nights",
+        "facilities",
+        "budget",
+      ]);
 
       it("only uses concepts that exist in the dictionary", () => {
         for (const req of expectation.requirements) {

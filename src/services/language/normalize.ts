@@ -50,7 +50,8 @@ export function singularize(word: string): string {
 function combineNumbers(tokens: string[]): string[] {
   const result: string[] = [];
   for (let i = 0; i < tokens.length; i++) {
-    const current = Number(tokens[i]);
+    const token = tokens[i] ?? "";
+    const current = Number(token);
     const next = Number(tokens[i + 1]);
     const isTens =
       Number.isInteger(current) && current >= 20 && current % 10 === 0;
@@ -59,7 +60,7 @@ function combineNumbers(tokens: string[]): string[] {
       result.push(String(current + next));
       i++;
     } else {
-      result.push(tokens[i]);
+      result.push(token);
     }
   }
   return result;

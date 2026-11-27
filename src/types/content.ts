@@ -99,6 +99,7 @@ export interface Scenario {
   expectedOutcomes: ExpectedOutcome[];
   confirmation?: ReservationConfirmation; // the paper that can disagree with the form
   blankFormFields?: FormFieldKey[]; // left empty on the form, so the player must ask
+  guestBrief: LocalizedText; // the guest's trip notes (Customer Mode)
 }
 
 export interface CampaignDay {

@@ -15,6 +15,7 @@ export interface Requirement {
   label: string; // shown in feedback ("number of nights")
   anyOf: string[]; // concept ids; any of them counts
   quantity?: number; // required total, if the concept is a number of something
+  topic?: RequirementTopic;
 }
 
 export interface Expectation {
@@ -45,3 +46,5 @@ export interface AnswerAttempt {
   conceptIds: string[];
   attempt: number;
 }
+
+export type RequirementTopic = "guests" | "nights" | "facilities" | "budget";

@@ -20,7 +20,7 @@
   </main>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import RetroButton from "@/components/retro/RetroButton.vue";
@@ -37,6 +37,7 @@ onMounted(async () => {
 });
 
 async function continueGame() {
-  if (await campaign.resume()) router.push({ name: "receptionist" });
+  const mode = await campaign.resume();
+  if (mode) router.push({ name: mode });
 }
 </script>

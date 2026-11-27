@@ -1,6 +1,7 @@
+import type { Mode } from "@/stores/gameSetup";
 import type { AnswerAttempt } from "@/types/language";
 
-// What happened with one customer (used by the end-of-shift report later)
+// Receptionist Mode: what happened with one customer
 export interface CaseOutcome {
   scenarioId: string;
   decisionAttempts: number; // 1 = right the first time
@@ -8,7 +9,18 @@ export interface CaseOutcome {
   typedInputs: AnswerAttempt[];
 }
 
+// Customer Mode: what happened in one conversation
+export interface CustomerOutcome {
+  scenarioId: string;
+  formChecks: number; // 1 = the form was right the first time
+  stepMistakes: number; // wrong choices + typed answers that were not complete
+  typedInputs: AnswerAttempt[];
+}
+
+export type AnyOutcome = CaseOutcome | CustomerOutcome;
+
 export interface CampaignCheckpoint {
-  nextDayIndex: number; // the day to start when the player continues
-  outcomes: CaseOutcome[];
+  nextDayIndex: number;
+  mode: Mode;
+  outcomes: AnyOutcome[];
 }

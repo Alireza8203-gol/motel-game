@@ -9,7 +9,8 @@ import {
   loadCheckpoint,
   saveCheckpoint,
 } from "@/services/storage/checkpointStorage";
-import type { CaseOutcome } from "@/types/campaign";
+import { type Mode, useGameSetupStore } from "@/stores/gameSetup";
+import type { AnyOutcome } from "@/types/campaign";
 
 type Stage = "briefing" | "case" | "summary" | "finished";
 
@@ -18,7 +19,7 @@ export const useCampaignStore = defineStore("campaign", () => {
   const dayIndex = ref(0);
   const caseIndex = ref(0);
   const stage = ref<Stage>("briefing");
-  const outcomes = ref<CaseOutcome[]>([]);
+  const outcomes = ref<AnyOutcome[]>([]);
 
   const day = computed(() => days[dayIndex.value]);
   const isLastDay = computed(() => dayIndex.value >= days.length - 1);
@@ -42,7 +43,7 @@ export const useCampaignStore = defineStore("campaign", () => {
     stage.value = "case";
   }
 
-  function completeCase(outcome: CaseOutcome) {
+  function completeCase(outcome: AnyOutcome) {
     outcomes.value.push(outcome);
     caseIndex.value++;
     if (!day.value || caseIndex.value >= day.value.scenarioIds.length) {
@@ -61,18 +62,21 @@ export const useCampaignStore = defineStore("campaign", () => {
     stage.value = "briefing";
     void saveCheckpoint({
       nextDayIndex: dayIndex.value,
+      mode: useGameSetupStore().mode,
       outcomes: outcomes.value,
     });
   }
 
-  async function resume(): Promise<boolean> {
+  // Returns the mode to continue in, or null if there is nothing to continue
+  async function resume(): Promise<Mode | null> {
     const checkpoint = await loadCheckpoint();
-    if (!checkpoint || checkpoint.nextDayIndex >= days.length) return false;
+    if (!checkpoint || checkpoint.nextDayIndex >= days.length) return null;
     dayIndex.value = checkpoint.nextDayIndex;
     caseIndex.value = 0;
     outcomes.value = checkpoint.outcomes;
     stage.value = "briefing";
-    return true;
+    useGameSetupStore().mode = checkpoint.mode;
+    return checkpoint.mode;
   }
 
   return {

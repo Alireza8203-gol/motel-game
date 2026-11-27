@@ -113,6 +113,10 @@ export const scenarios: Scenario[] = [
       "room types",
       "polite requests",
     ],
+    guestBrief: {
+      en: "You are travelling with your husband. You would like to stay for two nights, from March 10th, 2026. A double room is best. You need a private bathroom, and you can spend about $70 a night.",
+      fa: "شما با همسرتان سفر می‌کنید. می‌خواهید دو شب بمانید، از ۱۰ مارس ۲۰۲۶. یک اتاق دو نفره بهتر است. حمام اختصاصی لازم دارید و شبی حدود ۷۰ دلار می‌توانید خرج کنید.",
+    },
   },
   {
     id: "straightforward-02",
@@ -220,6 +224,10 @@ export const scenarios: Scenario[] = [
       "breakfast and meals",
       "numbers: guests and nights",
     ],
+    guestBrief: {
+      en: "You are travelling with your wife and your two children. You want to stay for three nights, from April 3rd, 2026. You need a family room with breakfast. Your budget is about $100 a night.",
+      fa: "شما با همسر و دو فرزندتان سفر می‌کنید. می‌خواهید سه شب بمانید، از ۳ آوریل ۲۰۲۶. یک اتاق خانوادگی با صبحانه لازم دارید. بودجه شما شبی حدود ۱۰۰ دلار است.",
+    },
   },
   {
     id: "unavailable-01",
@@ -332,6 +340,10 @@ export const scenarios: Scenario[] = [
       "offering an alternative",
       "polite requests",
     ],
+    guestBrief: {
+      en: "You are travelling with your husband. You want a double room for three nights, from May 14th, 2026. You need a private bathroom. Your budget is about $70 a night. If there is no double room, any other room with a private bathroom is OK.",
+      fa: "شما با همسرتان سفر می‌کنید. یک اتاق دو نفره برای سه شب می‌خواهید، از ۱۴ مه ۲۰۲۶. حمام اختصاصی لازم دارید. بودجه شما شبی حدود ۷۰ دلار است. اگر اتاق دو نفره نبود، هر اتاق دیگری با حمام اختصاصی خوب است.",
+    },
   },
   {
     id: "mismatch-01",
@@ -447,6 +459,10 @@ export const scenarios: Scenario[] = [
       "asking for clarification",
       "numbers: guests",
     ],
+    guestBrief: {
+      en: "You have a reservation for a suite from June 8th to June 10th, 2026. You are travelling with your wife and your brother, so there will be three people. You need breakfast. Your budget is $130 a night.",
+      fa: "شما برای یک سوئیت از ۸ تا ۱۰ ژوئن ۲۰۲۶ رزرو دارید. با همسر و برادرتان سفر می‌کنید، پس سه نفر هستید. صبحانه لازم دارید. بودجه شما شبی ۱۳۰ دلار است.",
+    },
   },
   {
     id: "no-suitable-01",
@@ -545,5 +561,9 @@ export const scenarios: Scenario[] = [
       "numbers: guests",
       "explaining a problem",
     ],
+    guestBrief: {
+      en: "You are travelling with your family: three adults and two children. You want a family room for three nights, from July 1st, 2026. You need a private bathroom. Your budget is about $100 a night.",
+      fa: "شما با خانواده‌تان سفر می‌کنید: سه بزرگسال و دو کودک. یک اتاق خانوادگی برای سه شب می‌خواهید، از ۱ ژوئیه ۲۰۲۶. حمام اختصاصی لازم دارید. بودجه شما شبی حدود ۱۰۰ دلار است.",
+    },
   },
 ];

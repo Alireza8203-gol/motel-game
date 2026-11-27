@@ -84,7 +84,9 @@ export function createRecognizer(concepts: VocabularyConcept[]) {
 
       if (hits.length === 0) {
         // Said something from the same group (single room vs double room)? That's a contradiction.
-        const group = byId.get(req.anyOf[0])?.group;
+        const firstId = req.anyOf[0];
+        const group =
+          firstId === undefined ? undefined : byId.get(firstId)?.group;
         const clash =
           group !== undefined &&
           matches.some((m) => byId.get(m.conceptId)?.group === group);
