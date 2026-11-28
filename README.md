@@ -1,42 +1,71 @@
-# .
+# The Sunshine Motel
 
-This template should help get you started developing with Vue 3 in Vite.
+An English-learning simulation for teenagers (A2–B1), set at a retro motel reception desk. Mobile-first, 2D, and built around the inspect-and-decide loop of *Papers, Please*.
 
-## Recommended IDE Setup
+## Modes
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+**Receptionist Mode**
+Inspect the guest's ID, request form, and booking confirmation. Check rooms and prices on the motel computer. Talk to the guest, then decide: approve, offer another room, ask for clarification, or politely reject.
 
-## Recommended Browser Setup
+**Customer Mode**
+Read your trip notes, fill in the request form, and talk to a scripted receptionist using polite phrases and short typed answers.
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+## How the language part works
 
-## Type Support for `.vue` Imports in TS
+- No AI API. Input is dialogue buttons plus short typed answers.
+- A deterministic vocabulary recognizer maps words and synonyms to concepts (`kids` → `children`, `king bed` → `king_size_bed`).
+- Grammar feedback comes only at the end of a shift, and only when the game is confident.
+- Optional Persian help toggle on the setup screen.
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+## Status
 
-## Customize configuration
+| Phase | Status |
+|---|---|
+| Foundation, visual shell, content, receptionist flow, motel computer, recognizer, campaign | Done |
+| Customer Mode | Done |
+| End-of-shift report | Next |
+| Offline / PWA | Planned |
+| Cloudflare D1 sync | Planned |
+| Classroom testing | Planned |
+| Teacher dashboard | Planned |
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+## Tech stack
 
-## Project Setup
+Vue 3 · TypeScript · Vite · Vue Router · Pinia · pure CSS (BEM) · Vitest · Cloudflare Workers (planned: D1, PWA)
 
-```sh
+## Getting started
+
+```bash
 pnpm install
+pnpm dev          # start the dev server
+pnpm test         # run unit tests
+pnpm type-check   # strict TypeScript check
 ```
 
-### Compile and Hot-Reload for Development
+Run `pnpm type-check` before pushing. `pnpm dev` does not type-check.
 
-```sh
-pnpm dev
+## Project structure
+
+```text
+src/
+├── router/        routes
+├── stores/        Pinia stores (setup, campaign)
+├── types/         shared TypeScript types
+├── data/          rooms, customers, scenarios, campaign, vocabulary, scripts
+├── services/      content access, language recognizer, storage
+├── features/      booking rules, campaign flow, customer mode, receptionist mode, motel computer
+├── components/    retro UI primitives
+└── views/         route-level screens
+worker/            Cloudflare Worker (API)
+tests/             language and game-logic tests
 ```
 
-### Type-Check, Compile and Minify for Production
+Game content lives in `src/data/` and is accessed through `contentService`, never hardcoded in components.
 
-```sh
-pnpm build
-```
+## Documentation
+
+Planning documents are in `docs/`: game design, technical architecture, content model, development plan, and decisions.
+
+## Assets and license
+
+All characters, names, and documents in the game are fictional. No license or third-party asset policy has been chosen yet.

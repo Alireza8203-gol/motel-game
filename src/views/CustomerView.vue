@@ -1,5 +1,7 @@
 <template>
-  <main class="screen"><p>coming soon ...</p></main>
+  <CampaignFlow mode="customer" />
 </template>
 
-<script setup lang="ts"></script>
+<script lang="ts" setup>
+import CampaignFlow from "@/features/campaign/CampaignFlow.vue";
+</script>

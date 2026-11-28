@@ -13,7 +13,14 @@
 
     <section aria-live="polite" class="desk__dialogue">
       <div class="desk__log">
-        <div v-for="(line, i) in log" :key="i" class="desk__line">
+        <div
+          v-for="(line, i) in log"
+          :key="i"
+          :class="[
+            'desk__line',
+            line.speaker === 'You' ? 'desk__line--you' : 'desk__line--guest',
+          ]"
+        >
           <p class="desk__speaker">{{ line.speaker }}</p>
           <p>{{ line.text.en }}</p>
           <p v-if="setup.showPersian && line.text.fa" dir="rtl">
@@ -393,12 +400,60 @@ function finish() {
   overflow-y: auto;
 }
 
+.desk__log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.desk__line {
+  max-width: 85%;
+  padding: 6px 10px;
+  border: 2px solid var(--bevel-dark);
+}
+
 .desk__line p {
   margin: 0 0 4px;
 }
 
+.desk__line p:last-child {
+  margin-bottom: 0;
+}
+
 .desk__speaker {
+  font-size: 0.8rem;
   font-weight: bold;
+}
+
+/* Guest: left, light paper */
+.desk__line--guest {
+  align-self: flex-start;
+  background: #fffdf5;
+}
+
+/* You: right, tinted, slides in from the right */
+.desk__line--you {
+  align-self: flex-end;
+  background: #cfe0c3;
+  text-align: right;
+  animation: desk-slide-in 0.2s ease-out;
+}
+
+@keyframes desk-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk__line--you {
+    animation: none;
+  }
 }
 
 .desk__choices {

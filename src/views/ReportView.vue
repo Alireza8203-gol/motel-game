@@ -1,5 +1,10 @@
 <template>
-  <main class="screen"><p>coming soon ...</p></main>
+  <main class="screen">
+    <p>coming soon ...</p>
+    <BackButton />
+  </main>
 </template>
 
-<script setup lang="ts"></script>
+<script lang="ts" setup>
+import BackButton from "@/components/retro/BackButton.vue";
+</script>
