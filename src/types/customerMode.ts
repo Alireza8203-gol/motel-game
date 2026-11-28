@@ -7,8 +7,13 @@ export interface ChoiceOption {
   feedback?: LocalizedText; // shown when the player picks a wrong option
 }
 
+interface StepBase {
+  receptionist: LocalizedText;
+  hints?: LocalizedText[]; // from small clue to explicit
+}
+
 // One thing the scripted receptionist says, and how the player answers
 export type ScriptStep =
-  | { kind: "choice"; receptionist: LocalizedText; options: ChoiceOption[] }
-  | { kind: "typed"; receptionist: LocalizedText; topics: RequirementTopic[] }
-  | { kind: "arrival"; receptionist: LocalizedText }; // date options are built from the request
+  | (StepBase & { kind: "choice"; options: ChoiceOption[] })
+  | (StepBase & { kind: "typed"; topics: RequirementTopic[] })
+  | (StepBase & { kind: "arrival" }); // date options are built from the request

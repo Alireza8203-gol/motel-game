@@ -7,6 +7,7 @@ export interface CaseOutcome {
   decisionAttempts: number; // 1 = right the first time
   askedChoiceIds: string[];
   typedInputs: AnswerAttempt[];
+  hintsUsed?: number;
 }
 
 // Customer Mode: what happened in one conversation
@@ -15,6 +16,7 @@ export interface CustomerOutcome {
   formChecks: number; // 1 = the form was right the first time
   stepMistakes: number; // wrong choices + typed answers that were not complete
   typedInputs: AnswerAttempt[];
+  hintsUsed?: number;
 }
 
 export type AnyOutcome = CaseOutcome | CustomerOutcome;

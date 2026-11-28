@@ -80,6 +80,13 @@
         prompt="Write down what the guest needs. Use short words."
         @submitted="typedInputs.push($event)"
       />
+      <HintPanel
+        v-else-if="activeTool.id === 'hint'"
+        :hints="scenario.hints"
+        :limit="hintCap"
+        :used="hintsUsed"
+        @reveal="hintsUsed++"
+      />
       <MotelComputer
         v-else
         :reservations="scenario.reservations"
@@ -144,6 +151,8 @@ import RetroButton from "@/components/retro/RetroButton.vue";
 import RetroSheet from "@/components/retro/RetroSheet.vue";
 import { checkRoom, rejectionMessages } from "@/features/booking/bookingRules";
 import DocumentCard from "@/features/documents/DocumentCard.vue";
+import HintPanel from "@/features/hints/HintPanel.vue";
+import { hintLimit } from "@/features/hints/hintRules";
 import ShortAnswerInput from "@/features/language/ShortAnswerInput.vue";
 import MotelComputer from "@/features/motel-computer/MotelComputer.vue";
 import { evaluateDecision } from "@/features/receptionist/evaluateDecision";
@@ -164,7 +173,7 @@ import type {
 } from "@/types/content";
 import type { AnswerAttempt } from "@/types/language";
 
-type ToolId = "id" | "form" | "confirmation" | "computer" | "note";
+type ToolId = "id" | "form" | "confirmation" | "computer" | "note" | "hint";
 
 const props = defineProps<{ scenario: Scenario }>();
 const emit = defineEmits<{ finished: [outcome: CaseOutcome] }>();
@@ -205,6 +214,7 @@ const tools: { id: ToolId; label: string; icon: string; title: string }[] = [
         },
       ]
     : []),
+  { id: "hint", label: "Hint", icon: "💡", title: "Hint" },
 ];
 
 const activeToolId = ref<ToolId | null>(null);
@@ -261,6 +271,10 @@ const confirmationFields = scenario.confirmation
 // --- Booking note (typed answer) ---
 const requestExpectation = buildRequestExpectation(scenario.request);
 const typedInputs = ref<AnswerAttempt[]>([]);
+
+// --- Hints ---
+const hintsUsed = ref(0);
+const hintCap = hintLimit(setup.difficulty);
 
 // --- Dialogue ---
 const log = ref<{ speaker: string; text: LocalizedText }[]>([
@@ -356,6 +370,7 @@ function finish() {
     decisionAttempts: decisionAttempts.value,
     askedChoiceIds: askedIds.value,
     typedInputs: typedInputs.value,
+    hintsUsed: hintsUsed.value,
   });
 }
 </script>
@@ -468,7 +483,7 @@ function finish() {
 
 .desk__toolbar {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
   gap: 8px;
 }
 

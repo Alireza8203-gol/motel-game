@@ -37,7 +37,14 @@
       </section>
 
       <section ref="dialogueEl" aria-live="polite" class="guest__dialogue">
-        <div v-for="(line, i) in log" :key="i" class="guest__line">
+        <div
+          v-for="(line, i) in log"
+          :key="i"
+          :class="[
+            'guest__line',
+            line.speaker === 'You' ? 'guest__line--you' : 'guest__line--other',
+          ]"
+        >
           <p class="guest__speaker">{{ line.speaker }}</p>
           <p>{{ line.text.en }}</p>
           <p v-if="setup.showPersian && line.text.fa" dir="rtl">
@@ -87,6 +94,10 @@
           prompt="Your answer"
           @submitted="onTyped"
         />
+
+        <RetroButton class="guest__hint" @click="showHint = true">
+          💡 Hint
+        </RetroButton>
       </section>
     </template>
 
@@ -108,6 +119,16 @@
         {{ scenario.guestBrief.fa }}
       </p>
     </RetroSheet>
+
+    <RetroSheet v-if="showHint" title="Hint" @close="showHint = false">
+      <HintPanel
+        :hints="stepHints"
+        :limit="hintCap"
+        :shown-count="stepRevealed"
+        :used="hintsUsed"
+        @reveal="revealHint"
+      />
+    </RetroSheet>
   </main>
 </template>
 
@@ -126,6 +147,8 @@ import {
   buildScriptValues,
   fillTemplate,
 } from "@/features/customer/scriptValues";
+import { hintLimit } from "@/features/hints/hintRules";
+import HintPanel from "@/features/hints/HintPanel.vue";
 import ShortAnswerInput from "@/features/language/ShortAnswerInput.vue";
 import { buildRequestExpectation } from "@/features/receptionist/requestExpectation";
 import { useGameSetupStore } from "@/stores/gameSetup";
@@ -259,6 +282,23 @@ function onTyped(attempt: AnswerAttempt) {
   }
 }
 
+// --- Hints ---
+// The limit covers the whole conversation; the hint texts belong to each step.
+const showHint = ref(false);
+const hintCap = hintLimit(setup.difficulty);
+const hintsUsed = ref(0);
+const revealedByStep = ref<Record<number, number>>({});
+
+const stepHints = computed(() =>
+  (step.value?.hints ?? []).map((h) => fillTemplate(h, values)),
+);
+const stepRevealed = computed(() => revealedByStep.value[stepIndex.value] ?? 0);
+
+function revealHint() {
+  revealedByStep.value[stepIndex.value] = stepRevealed.value + 1;
+  hintsUsed.value++;
+}
+
 watch(
   [log, feedback],
   async () => {
@@ -275,6 +315,7 @@ function finish() {
     formChecks: formChecks.value,
     stepMistakes: stepMistakes.value,
     typedInputs: typedInputs.value,
+    hintsUsed: hintsUsed.value,
   });
 }
 </script>
@@ -309,9 +350,18 @@ function finish() {
   min-height: 120px;
   max-height: 40dvh;
   padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   background: var(--bevel-light);
   border: 2px solid var(--bevel-dark);
   overflow-y: auto;
+}
+
+.guest__line {
+  max-width: 85%;
+  padding: 6px 10px;
+  border: 2px solid var(--bevel-dark);
 }
 
 .guest__line p,
@@ -319,12 +369,58 @@ function finish() {
   margin: 0 0 4px;
 }
 
+.guest__line p:last-child {
+  margin-bottom: 0;
+}
+
 .guest__speaker {
+  font-size: 0.8rem;
   font-weight: bold;
+}
+
+/* Receptionist: left, light paper */
+.guest__line--other {
+  align-self: flex-start;
+  background: #fffdf5;
+}
+
+/* You: right, tinted, slides in from the right */
+.guest__line--you {
+  align-self: flex-end;
+  background: #cfe0c3;
+  text-align: right;
+  animation: guest-slide-in 0.2s ease-out;
+}
+
+@keyframes guest-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guest__line--you {
+    animation: none;
+  }
 }
 
 .guest__feedback {
   color: var(--color-accent);
+}
+
+.guest__reply {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guest__hint {
+  align-self: flex-start;
 }
 
 .guest__fa {

@@ -27,11 +27,7 @@
 
     <RetroPanel v-else-if="campaign.stage === 'summary'" title="End of day">
       <div class="stack">
-        <p>Customers served: {{ campaign.dayOutcomes.length }}</p>
-        <p>
-          Right the first time: {{ firstTry }} of
-          {{ campaign.dayOutcomes.length }}
-        </p>
+        <ShiftReport :outcomes="campaign.dayOutcomes" />
         <RetroButton variant="primary" @click="campaign.nextDay()">
           {{ campaign.isLastDay ? "Finish" : "Next day" }}
         </RetroButton>
@@ -85,6 +81,7 @@ import RetroPanel from "@/components/retro/RetroPanel.vue";
 import RetroSheet from "@/components/retro/RetroSheet.vue";
 import { wasFirstTry } from "@/features/campaign/outcomes";
 import RetroButton from "@/components/retro/RetroButton.vue";
+import ShiftReport from "@/features/assessment/ShiftReport.vue";
 import CustomerCase from "@/features/customer/CustomerCase.vue";
 import { type Mode, useGameSetupStore } from "@/stores/gameSetup";
 import ReceptionCase from "@/features/receptionist/ReceptionCase.vue";

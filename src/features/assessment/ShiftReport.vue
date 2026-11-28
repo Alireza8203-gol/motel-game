@@ -22,8 +22,30 @@
       </li>
     </ul>
 
+    <section v-if="usedWords.length" class="report__section">
+      <h4 class="report__heading">Words you used</h4>
+      <p class="report__note">{{ usedWords.join(", ") }}</p>
+    </section>
+
+    <section v-if="review.length" class="report__section">
+      <h4 class="report__heading">Answers to review</h4>
+      <ul class="report__list">
+        <li v-for="item in review" :key="item.key" class="report__row">
+          <p class="report__name">“{{ item.text }}”</p>
+          <p class="report__note">{{ item.reason }}</p>
+        </li>
+      </ul>
+      <p v-if="hasUnrecognized" class="report__fineprint">
+        “Not recognized” does not always mean your English is wrong. The game
+        only knows a limited list of words.
+      </p>
+    </section>
+
+    <p v-if="totalHints" class="report__total">
+      Hints used: <strong>{{ totalHints }}</strong>
+    </p>
     <p class="report__total">
-      Short answers typed: <strong>{{ typedCount }}</strong>
+      Short answers typed: <strong>{{ attempts.length }}</strong>
     </p>
   </article>
 </template>
@@ -36,6 +58,7 @@ import {
   getScenarioById,
 } from "@/services/content/contentService";
 import type { AnyOutcome } from "@/types/campaign";
+import type { RecognitionStatus } from "@/types/language";
 
 const props = defineProps<{ outcomes: AnyOutcome[] }>();
 
@@ -45,6 +68,20 @@ const patternLabels: Record<string, string> = {
   information_mismatch: "Details did not match",
   no_suitable_option: "No suitable room",
 };
+
+const reviewReasons: Record<Exclude<RecognitionStatus, "complete">, string> = {
+  incomplete: "Part of the information was missing.",
+  contradictory: "This did not match the booking details.",
+  ambiguous: "This was not clear enough for the game to decide.",
+  unsupported: "The game did not recognize these words.",
+};
+
+// "facility.private_bathroom" -> "private bathroom"
+function conceptLabel(id: string): string {
+  const dot = id.indexOf(".");
+  const name = dot >= 0 ? id.slice(dot + 1) : id;
+  return name.replaceAll("_", " ");
+}
 
 const rows = computed(() =>
   props.outcomes.map((outcome) => {
@@ -76,6 +113,8 @@ const rows = computed(() =>
       );
     }
 
+    if (outcome.hintsUsed) notes.push(`Hints used: ${outcome.hintsUsed}`);
+
     return {
       id: outcome.scenarioId,
       name: customer?.displayName ?? "Guest",
@@ -91,8 +130,39 @@ const rows = computed(() =>
 const firstTryCount = computed(
   () => rows.value.filter((r) => r.firstTry).length,
 );
-const typedCount = computed(() =>
-  props.outcomes.reduce((sum, o) => sum + o.typedInputs.length, 0),
+
+const attempts = computed(() => props.outcomes.flatMap((o) => o.typedInputs));
+
+const totalHints = computed(() =>
+  props.outcomes.reduce((sum, o) => sum + (o.hintsUsed ?? 0), 0),
+);
+
+// Only words from answers that were understood (complete or partly complete)
+const usedWords = computed(() => {
+  const labels = new Set<string>();
+  for (const a of attempts.value) {
+    if (a.status !== "complete" && a.status !== "incomplete") continue;
+    for (const id of a.conceptIds) labels.add(conceptLabel(id));
+  }
+  return [...labels].sort();
+});
+
+// Typed answers that did not succeed (no repeats, at most 5)
+const review = computed(() => {
+  const seen = new Set<string>();
+  const items: { key: string; text: string; reason: string }[] = [];
+  for (const a of attempts.value) {
+    if (a.status === "complete") continue;
+    const key = `${a.status}|${a.text}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    items.push({ key, text: a.text, reason: reviewReasons[a.status] });
+  }
+  return items.slice(0, 5);
+});
+
+const hasUnrecognized = computed(() =>
+  attempts.value.some((a) => a.status === "unsupported"),
 );
 </script>
 
@@ -139,5 +209,21 @@ const typedCount = computed(() =>
 .report__note {
   margin: 0 0 2px;
   font-size: 0.9rem;
+}
+
+.report__section {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 2px solid #c9c2ad;
+}
+
+.report__heading {
+  margin: 0 0 4px;
+}
+
+.report__fineprint {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  font-style: italic;
 }
 </style>
