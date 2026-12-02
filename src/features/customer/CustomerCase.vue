@@ -87,6 +87,13 @@
           </RetroButton>
         </div>
 
+        <ScrambleInput
+          v-else-if="step.kind === 'scramble'"
+          :key="stepIndex"
+          :exercise="step.exercise"
+          @solved="onScrambled"
+        />
+
         <ShortAnswerInput
           v-else-if="currentExpectation"
           :key="stepIndex"
@@ -155,9 +162,10 @@ import { buildRequestExpectation } from "@/features/receptionist/requestExpectat
 import { useGameSetupStore } from "@/stores/gameSetup";
 import type { CustomerOutcome } from "@/types/campaign";
 import type { LocalizedText, Scenario } from "@/types/content";
-import type { ChoiceOption } from "@/types/customerMode";
+import type { ChoiceOption, ScrambleResult } from "@/types/customerMode";
 import type { AnswerAttempt } from "@/types/language";
 import { addDays, formatOrdinalDate } from "@/utils/dates";
+import ScrambleInput from "@/features/language/ScrambleInput.vue";
 
 type Phase = "brief" | "form" | "desk" | "done";
 
@@ -211,6 +219,7 @@ const log = ref<{ speaker: string; text: LocalizedText }[]>([]);
 const feedback = ref<LocalizedText | null>(null);
 const stepMistakes = ref(0);
 const typedInputs = ref<AnswerAttempt[]>([]);
+const scrambles = ref<ScrambleResult[]>([]);
 const dialogueEl = ref<HTMLElement | null>(null);
 
 function enterStep() {
@@ -284,6 +293,13 @@ const currentExpectation = computed(() => {
     : null;
 });
 
+function onScrambled(result: ScrambleResult) {
+  scrambles.value.push(result);
+  stepMistakes.value += result.wrongAnswers.length;
+  log.value.push({ speaker: "You", text: { en: result.targetSentence } });
+  advance();
+}
+
 function onTyped(attempt: AnswerAttempt) {
   typedInputs.value.push(attempt);
   if (attempt.status === "complete") {
@@ -328,6 +344,7 @@ function finish() {
     stepMistakes: stepMistakes.value,
     typedInputs: typedInputs.value,
     hintsUsed: hintsUsed.value,
+    scrambles: scrambles.value,
   });
 }
 </script>

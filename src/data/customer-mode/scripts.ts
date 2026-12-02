@@ -1,5 +1,6 @@
 import type { ScenarioPattern } from "@/types/content";
 import type { ScriptStep } from "@/types/customerMode";
+import { priceQuestion } from "@/data/customer-mode/scrambles";
 
 const greetingToBook: ScriptStep = {
   kind: "choice",
@@ -191,6 +192,25 @@ const budgetAsk: ScriptStep = {
   topics: ["budget"],
 };
 
+const askPrice: ScriptStep = {
+  kind: "scramble",
+  receptionist: {
+    en: "Thank you. Let me check our rooms. Do you have any questions?",
+    fa: "ممنون. اجازه بدهید اتاق‌ها را ببینم. سؤالی دارید؟",
+  },
+  hints: [
+    {
+      en: "You want to know the price. Start with the question words.",
+      fa: "می‌خواهید قیمت را بپرسید. با کلمه‌های پرسشی شروع کنید.",
+    },
+    {
+      en: 'The sentence starts with "How much".',
+      fa: "جمله با «How much» شروع می‌شود.",
+    },
+  ],
+  exercise: priceQuestion,
+};
+
 const offerRoom: ScriptStep = {
   kind: "choice",
   receptionist: {
@@ -359,6 +379,7 @@ export const receptionistScripts: Record<ScenarioPattern, ScriptStep[]> = {
     nightsAsk,
     needsAsk,
     budgetAsk,
+    askPrice,
     offerRoom,
   ],
   unavailable_room: [
@@ -368,6 +389,7 @@ export const receptionistScripts: Record<ScenarioPattern, ScriptStep[]> = {
     nightsAsk,
     needsAsk,
     budgetAsk,
+    askPrice,
     offerAlternative,
   ],
   information_mismatch: [

@@ -20,6 +20,7 @@ html,
 body {
   margin: 0;
   background: var(--color-bg);
+  /*background-image: url("/assets/background/wallpaper.jpg");*/
   color: var(--color-ink);
   font-family: var(--font-main);
   font-size: 16px;
@@ -27,6 +28,7 @@ body {
 }
 
 .screen {
+  /*background-image: url("/assets/background/wallpaper.jpg");*/
   min-height: 100dvh;
   max-width: 480px;
   margin: 0 auto;

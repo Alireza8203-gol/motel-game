@@ -1,5 +1,6 @@
 import type { Mode } from "@/stores/gameSetup";
 import type { AnswerAttempt } from "@/types/language";
+import type { ScrambleResult } from "@/types/customerMode";
 
 // Receptionist Mode: what happened with one customer
 export interface CaseOutcome {
@@ -13,10 +14,11 @@ export interface CaseOutcome {
 // Customer Mode: what happened in one conversation
 export interface CustomerOutcome {
   scenarioId: string;
-  formChecks: number; // 1 = the form was right the first time
-  stepMistakes: number; // wrong choices + typed answers that were not complete
+  formChecks: number;
+  stepMistakes: number;
   typedInputs: AnswerAttempt[];
   hintsUsed?: number;
+  scrambles?: ScrambleResult[]; // new
 }
 
 export type AnyOutcome = CaseOutcome | CustomerOutcome;

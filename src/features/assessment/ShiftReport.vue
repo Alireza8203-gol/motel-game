@@ -27,6 +27,17 @@
       <p class="report__note">{{ usedWords.join(", ") }}</p>
     </section>
 
+    <section v-if="scrambleReview.length" class="report__section">
+      <h4 class="report__heading">Sentences to review</h4>
+      <ul class="report__list">
+        <li v-for="s in scrambleReview" :key="s.exerciseId" class="report__row">
+          <p class="report__note">You wrote: “{{ s.wrongAnswers[0] }}”</p>
+          <p class="report__name">Correct: {{ s.targetSentence }}</p>
+          <p class="report__note">{{ s.explanation.en }}</p>
+        </li>
+      </ul>
+    </section>
+
     <section v-if="review.length" class="report__section">
       <h4 class="report__heading">Answers to review</h4>
       <ul class="report__list">
@@ -135,6 +146,12 @@ const attempts = computed(() => props.outcomes.flatMap((o) => o.typedInputs));
 
 const totalHints = computed(() =>
   props.outcomes.reduce((sum, o) => sum + (o.hintsUsed ?? 0), 0),
+);
+
+const scrambleReview = computed(() =>
+  props.outcomes
+    .flatMap((o) => ("scrambles" in o ? (o.scrambles ?? []) : []))
+    .filter((s) => s.wrongAnswers.length > 0),
 );
 
 // Only words from answers that were understood (complete or partly complete)
