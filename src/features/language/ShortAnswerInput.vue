@@ -31,7 +31,12 @@
 <script lang="ts" setup>
 import { computed, ref, useId } from "vue";
 import RetroButton from "@/components/retro/RetroButton.vue";
+import {
+  exampleAfterAttempts,
+  feedbackDetail,
+} from "@/features/difficulty/difficultyRules";
 import { recognizer } from "@/services/language/recognizer";
+import { useGameSetupStore } from "@/stores/gameSetup";
 import type {
   AnswerAttempt,
   Expectation,
@@ -45,24 +50,40 @@ const props = defineProps<{
 
 const emit = defineEmits<{ submitted: [attempt: AnswerAttempt] }>();
 
+const setup = useGameSetupStore();
+
 const inputId = useId();
 const text = ref("");
 const attempts = ref(0);
 const result = ref<RecognitionResult | null>(null);
 
 const solved = computed(() => result.value?.status === "complete");
-const showExample = computed(() => attempts.value >= 3 && !solved.value);
+const showExample = computed(
+  () =>
+    attempts.value >= exampleAfterAttempts(setup.difficulty) && !solved.value,
+);
 
 const feedback = computed(() => {
   const r = result.value;
   if (!r) return "";
+  const detail = feedbackDetail(setup.difficulty);
   switch (r.status) {
     case "complete":
       return "✅ Great, that covers everything!";
     case "incomplete":
-      return `Good start! Still missing: ${r.missing.map((m) => m.label).join(", ")}.`;
+      if (detail === "full") {
+        return `Good start! Still missing: ${r.missing.map((m) => m.label).join(", ")}.`;
+      }
+      return detail === "general"
+        ? "Good start! Something is still missing."
+        : "Not complete yet. Try again.";
     case "contradictory":
-      return `Check the form again. This doesn't match: ${r.contradictions.map((c) => c.label).join(", ")}.`;
+      if (detail === "full") {
+        return `Check the form again. This doesn't match: ${r.contradictions.map((c) => c.label).join(", ")}.`;
+      }
+      return detail === "general"
+        ? "Check the form again. Something doesn't match."
+        : "That doesn't match. Try again.";
     case "ambiguous":
       return 'I am not sure I understood. Try short phrases without "no" or "not".';
     default:

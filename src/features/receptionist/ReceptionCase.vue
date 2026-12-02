@@ -127,12 +127,17 @@
         <p v-if="result.correct">✅ Good decision! The guest is happy.</p>
         <template v-else>
           <p>❌ Not quite.</p>
-          <ul v-if="roomIssues.length">
-            <li v-for="reason in roomIssues" :key="reason">
-              {{ rejectionMessages[reason] }}
-            </li>
-          </ul>
-          <p v-if="typeHint">{{ typeHint }}</p>
+          <template v-if="detail === 'full'">
+            <ul v-if="roomIssues.length">
+              <li v-for="reason in roomIssues" :key="reason">
+                {{ rejectionMessages[reason] }}
+              </li>
+            </ul>
+            <p v-if="typeHint">{{ typeHint }}</p>
+          </template>
+          <p v-else-if="detail === 'general'">
+            Check the room on the computer and read the guest's request again.
+          </p>
         </template>
         <RetroButton v-if="!result.correct" @click="resetDecision"
           >Try again</RetroButton
@@ -147,15 +152,16 @@
 
 <script lang="ts" setup>
 import { computed, ref } from "vue";
-import RetroButton from "@/components/retro/RetroButton.vue";
-import RetroSheet from "@/components/retro/RetroSheet.vue";
-import { checkRoom, rejectionMessages } from "@/features/booking/bookingRules";
-import DocumentCard from "@/features/documents/DocumentCard.vue";
 import HintPanel from "@/features/hints/HintPanel.vue";
 import { hintLimit } from "@/features/hints/hintRules";
+import RetroSheet from "@/components/retro/RetroSheet.vue";
+import RetroButton from "@/components/retro/RetroButton.vue";
+import DocumentCard from "@/features/documents/DocumentCard.vue";
 import ShortAnswerInput from "@/features/language/ShortAnswerInput.vue";
 import MotelComputer from "@/features/motel-computer/MotelComputer.vue";
 import { evaluateDecision } from "@/features/receptionist/evaluateDecision";
+import { feedbackDetail } from "@/features/difficulty/difficultyRules";
+import { checkRoom, rejectionMessages } from "@/features/booking/bookingRules";
 import { buildRequestExpectation } from "@/features/receptionist/requestExpectation";
 import {
   getCustomerById,
@@ -179,6 +185,7 @@ const props = defineProps<{ scenario: Scenario }>();
 const emit = defineEmits<{ finished: [outcome: CaseOutcome] }>();
 
 const setup = useGameSetupStore();
+const detail = feedbackDetail(setup.difficulty);
 
 // The parent gives every customer a fresh copy of this component (using :key),
 // so reading the prop once here is safe.

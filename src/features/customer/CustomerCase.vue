@@ -142,6 +142,7 @@ import {
   checkRequestForm,
   type RequestFormValues,
 } from "@/features/customer/formRules";
+import { feedbackDetail } from "@/features/difficulty/difficultyRules";
 import RequestForm from "@/features/customer/RequestForm.vue";
 import {
   buildScriptValues,
@@ -164,6 +165,7 @@ const props = defineProps<{ scenario: Scenario }>();
 const emit = defineEmits<{ finished: [outcome: CustomerOutcome] }>();
 
 const setup = useGameSetupStore();
+const detail = feedbackDetail(setup.difficulty);
 
 // Every customer gets a fresh copy of this component (see :key in CampaignFlow),
 // so reading the prop once is safe.
@@ -184,9 +186,17 @@ function submitForm(form: RequestFormValues) {
   const check = checkRequestForm(form, request);
 
   if (check.missing.length > 0) {
-    formFeedback.value = `Please fill in: ${check.missing.join(", ")}.`;
+    formFeedback.value =
+      detail === "full"
+        ? `Please fill in: ${check.missing.join(", ")}.`
+        : "Please fill in every field.";
   } else if (check.wrong.length > 0) {
-    formFeedback.value = `Read your trip notes again. These do not match: ${check.wrong.join(", ")}.`;
+    formFeedback.value =
+      detail === "full"
+        ? `Read your trip notes again. These do not match: ${check.wrong.join(", ")}.`
+        : detail === "general"
+          ? "Read your trip notes again. Some answers do not match."
+          : "The form is not right yet. Try again.";
   } else {
     formFeedback.value = "";
     phase.value = "desk";
@@ -224,10 +234,12 @@ function advance() {
 function answer(option: ChoiceOption) {
   if (!option.correct) {
     stepMistakes.value++;
-    feedback.value = option.feedback ?? {
+    const generic = {
       en: "Not quite. Try again.",
       fa: "درست نیست. دوباره تلاش کنید.",
     };
+    feedback.value =
+      detail === "minimal" ? generic : (option.feedback ?? generic);
     return;
   }
   log.value.push({ speaker: "You", text: option.text });
