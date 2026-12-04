@@ -26,40 +26,36 @@
     </template>
 
     <template v-else-if="phase === 'desk' && step">
-      <section aria-label="Receptionist" class="guest__scene">
-        <div
-          aria-label="Receptionist portrait (placeholder)"
-          class="guest__portrait"
-          role="img"
-        >
-          🧑‍💼
-        </div>
-      </section>
-
-      <section ref="dialogueEl" aria-live="polite" class="guest__dialogue">
-        <div
-          v-for="(line, i) in log"
-          :key="i"
-          :class="[
-            'guest__line',
-            line.speaker === 'You' ? 'guest__line--you' : 'guest__line--other',
-          ]"
-        >
-          <p class="guest__speaker">{{ line.speaker }}</p>
-          <p>{{ line.text.en }}</p>
-          <p v-if="setup.showPersian && line.text.fa" dir="rtl">
-            {{ line.text.fa }}
-          </p>
-        </div>
-        <div v-if="feedback" class="guest__feedback" role="status">
-          <p>{{ feedback.en }}</p>
-          <p v-if="setup.showPersian && feedback.fa" dir="rtl">
-            {{ feedback.fa }}
-          </p>
-        </div>
+      <section
+        aria-label="Receptionist"
+        aria-live="polite"
+        class="guest__scene"
+      >
+        <SpeechBubble
+          v-if="bubbleLine"
+          :key="log.length"
+          :kind="bubbleLine.kind ?? 'say'"
+          :speaker="bubbleLine.speaker"
+          :text="bubbleLine.text"
+          @typing="talking = $event"
+        />
+        <CharacterPortrait
+          :mood="receptionistMood"
+          :talking="talking"
+          character="receptionist"
+          emoji="🧑‍💼"
+          label="Receptionist"
+        />
       </section>
 
       <section aria-label="Your reply" class="guest__reply">
+        <p
+          v-if="bubbleLine && bubbleLine.kind && bubbleLine.kind !== 'say'"
+          class="guest__question"
+        >
+          <strong>Question:</strong> {{ question.en }}
+        </p>
+
         <div v-if="step.kind === 'choice'" class="stack">
           <RetroButton
             v-for="(option, i) in currentOptions"
@@ -102,9 +98,12 @@
           @submitted="onTyped"
         />
 
-        <RetroButton class="guest__hint" @click="showHint = true">
-          💡 Hint
-        </RetroButton>
+        <div class="guest__tools">
+          <RetroButton :disabled="hintsLeft <= 0" @click="askHint">
+            💡 Hint ({{ hintsLeft }})
+          </RetroButton>
+          <RetroButton @click="showLog = true">📜 Log</RetroButton>
+        </div>
       </section>
     </template>
 
@@ -127,20 +126,14 @@
       </p>
     </RetroSheet>
 
-    <RetroSheet v-if="showHint" title="Hint" @close="showHint = false">
-      <HintPanel
-        :hints="stepHints"
-        :limit="hintCap"
-        :shown-count="stepRevealed"
-        :used="hintsUsed"
-        @reveal="revealHint"
-      />
+    <RetroSheet v-if="showLog" title="Conversation" @close="showLog = false">
+      <ConversationLog :lines="log" />
     </RetroSheet>
   </main>
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, ref } from "vue";
 import RetroButton from "@/components/retro/RetroButton.vue";
 import RetroPanel from "@/components/retro/RetroPanel.vue";
 import RetroSheet from "@/components/retro/RetroSheet.vue";
@@ -149,23 +142,26 @@ import {
   checkRequestForm,
   type RequestFormValues,
 } from "@/features/customer/formRules";
-import { feedbackDetail } from "@/features/difficulty/difficultyRules";
 import RequestForm from "@/features/customer/RequestForm.vue";
 import {
   buildScriptValues,
   fillTemplate,
 } from "@/features/customer/scriptValues";
+import { feedbackDetail } from "@/features/difficulty/difficultyRules";
+import CharacterPortrait from "@/features/dialogue/CharacterPortrait.vue";
+import ConversationLog from "@/features/dialogue/ConversationLog.vue";
+import SpeechBubble from "@/features/dialogue/SpeechBubble.vue";
 import { hintLimit } from "@/features/hints/hintRules";
-import HintPanel from "@/features/hints/HintPanel.vue";
+import ScrambleInput from "@/features/language/ScrambleInput.vue";
 import ShortAnswerInput from "@/features/language/ShortAnswerInput.vue";
 import { buildRequestExpectation } from "@/features/receptionist/requestExpectation";
 import { useGameSetupStore } from "@/stores/gameSetup";
 import type { CustomerOutcome } from "@/types/campaign";
-import type { LocalizedText, Scenario } from "@/types/content";
+import type { Scenario } from "@/types/content";
 import type { ChoiceOption, ScrambleResult } from "@/types/customerMode";
+import type { ChatLine } from "@/types/dialogue";
 import type { AnswerAttempt } from "@/types/language";
 import { addDays, formatOrdinalDate } from "@/utils/dates";
-import ScrambleInput from "@/features/language/ScrambleInput.vue";
 
 type Phase = "brief" | "form" | "desk" | "done";
 
@@ -215,15 +211,27 @@ function submitForm(form: RequestFormValues) {
 // --- Conversation ---
 const stepIndex = ref(0);
 const step = computed(() => script[stepIndex.value]);
-const log = ref<{ speaker: string; text: LocalizedText }[]>([]);
-const feedback = ref<LocalizedText | null>(null);
+const log = ref<ChatLine[]>([]);
+const showLog = ref(false);
+const talking = ref(false);
 const stepMistakes = ref(0);
 const typedInputs = ref<AnswerAttempt[]>([]);
 const scrambles = ref<ScrambleResult[]>([]);
-const dialogueEl = ref<HTMLElement | null>(null);
+
+// The bubble shows the receptionist's latest line (a question, hint or reaction)
+const bubbleLine = computed(() =>
+  [...log.value].reverse().find((l) => l.speaker !== "You"),
+);
+const receptionistMood = computed(() =>
+  bubbleLine.value?.kind === "reaction" ? "confused" : "neutral",
+);
+
+// The current question, kept visible while a hint or reaction is in the bubble
+const question = computed(() =>
+  step.value ? fillTemplate(step.value.receptionist, values) : { en: "" },
+);
 
 function enterStep() {
-  feedback.value = null;
   const next = script[stepIndex.value];
   if (!next) {
     phase.value = "done";
@@ -231,6 +239,7 @@ function enterStep() {
   }
   log.value.push({
     speaker: "Receptionist",
+    kind: "say",
     text: fillTemplate(next.receptionist, values),
   });
 }
@@ -247,8 +256,11 @@ function answer(option: ChoiceOption) {
       en: "Not quite. Try again.",
       fa: "درست نیست. دوباره تلاش کنید.",
     };
-    feedback.value =
-      detail === "minimal" ? generic : (option.feedback ?? generic);
+    log.value.push({
+      speaker: "Receptionist",
+      kind: "reaction",
+      text: detail === "minimal" ? generic : (option.feedback ?? generic),
+    });
     return;
   }
   log.value.push({ speaker: "You", text: option.text });
@@ -312,30 +324,39 @@ function onTyped(attempt: AnswerAttempt) {
 
 // --- Hints ---
 // The limit covers the whole conversation; the hint texts belong to each step.
-const showHint = ref(false);
+// The receptionist says each hint in the bubble.
 const hintCap = hintLimit(setup.difficulty);
 const hintsUsed = ref(0);
 const revealedByStep = ref<Record<number, number>>({});
 
+const hintsLeft = computed(() => hintCap - hintsUsed.value);
 const stepHints = computed(() =>
   (step.value?.hints ?? []).map((h) => fillTemplate(h, values)),
 );
 const stepRevealed = computed(() => revealedByStep.value[stepIndex.value] ?? 0);
 
-function revealHint() {
-  revealedByStep.value[stepIndex.value] = stepRevealed.value + 1;
-  hintsUsed.value++;
-}
+function askHint() {
+  if (hintsLeft.value <= 0) return;
+  const shown = stepRevealed.value;
+  const next = stepHints.value[shown];
 
-watch(
-  [log, feedback],
-  async () => {
-    await nextTick();
-    const el = dialogueEl.value;
-    if (el) el.scrollTop = el.scrollHeight;
-  },
-  { deep: true },
-);
+  if (!next) {
+    // No clearer hint exists for this step: no hint is used up
+    log.value.push({
+      speaker: "Receptionist",
+      kind: "hint",
+      text: {
+        en: "Sorry, I can't give you a clearer hint than that.",
+        fa: "متأسفم، واضح‌تر از این نمی‌توانم راهنمایی کنم.",
+      },
+    });
+    return;
+  }
+
+  revealedByStep.value[stepIndex.value] = shown + 1;
+  hintsUsed.value++;
+  log.value.push({ speaker: "Receptionist", kind: "hint", text: next });
+}
 
 function finish() {
   emit("finished", {
@@ -360,86 +381,16 @@ function finish() {
   gap: 12px;
 }
 
+/* Top padding keeps the bubble clear of the Exit button */
 .guest__scene {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  padding: calc(var(--tap-size) - 4px) 12px 12px;
   background: var(--color-surface);
   border: 2px solid;
   border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light)
     var(--bevel-dark);
-}
-
-.guest__portrait {
-  font-size: 4rem;
-}
-
-.guest__dialogue {
-  flex: 1;
-  min-height: 120px;
-  max-height: 40dvh;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: var(--bevel-light);
-  border: 2px solid var(--bevel-dark);
-  overflow-y: auto;
-}
-
-.guest__line {
-  max-width: 85%;
-  padding: 6px 10px;
-  border: 2px solid var(--bevel-dark);
-}
-
-.guest__line p,
-.guest__feedback p {
-  margin: 0 0 4px;
-}
-
-.guest__line p:last-child {
-  margin-bottom: 0;
-}
-
-.guest__speaker {
-  font-size: 0.8rem;
-  font-weight: bold;
-}
-
-/* Receptionist: left, light paper */
-.guest__line--other {
-  align-self: flex-start;
-  background: #fffdf5;
-}
-
-/* You: right, tinted, slides in from the right */
-.guest__line--you {
-  align-self: flex-end;
-  background: #cfe0c3;
-  text-align: right;
-  animation: guest-slide-in 0.2s ease-out;
-}
-
-@keyframes guest-slide-in {
-  from {
-    opacity: 0;
-    transform: translateX(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .guest__line--you {
-    animation: none;
-  }
-}
-
-.guest__feedback {
-  color: var(--color-accent);
 }
 
 .guest__reply {
@@ -448,8 +399,15 @@ function finish() {
   gap: 12px;
 }
 
-.guest__hint {
-  align-self: flex-start;
+.guest__question {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.guest__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .guest__fa {

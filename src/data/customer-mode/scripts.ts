@@ -1,6 +1,6 @@
+import { priceQuestion } from "@/data/customer-mode/scrambles";
 import type { ScenarioPattern } from "@/types/content";
 import type { ScriptStep } from "@/types/customerMode";
-import { priceQuestion } from "@/data/customer-mode/scrambles";
 
 const greetingToBook: ScriptStep = {
   kind: "choice",
@@ -10,12 +10,12 @@ const greetingToBook: ScriptStep = {
   },
   hints: [
     {
-      en: "Think about why you came to the motel.",
-      fa: "فکر کنید چرا به متل آمده‌اید.",
+      en: "Think about why you walked into a motel. What do you want?",
+      fa: "فکر کنید چرا وارد متل شده‌اید. چه می‌خواهید؟",
     },
     {
-      en: 'Start politely. "I\'d like..." is better than "Give me...".',
-      fa: "مؤدبانه شروع کنید. «می‌خواستم...» بهتر از «به من بدهید...» است.",
+      en: "Be polite and say you want to book a room. It's the one with “please” in it. Okay, I'm basically spoon-feeding you the answer now 😏",
+      fa: "مؤدب باشید و بگویید می‌خواهید اتاق رزرو کنید. همان که «please» دارد. خب، الان تقریباً دارم جواب را لقمه می‌کنم برایتان 😏",
     },
   ],
   options: [
@@ -23,8 +23,8 @@ const greetingToBook: ScriptStep = {
       text: { en: "Give me a room.", fa: "یک اتاق به من بدهید." },
       correct: false,
       feedback: {
-        en: 'That is not polite. Try starting with "I would like...".',
-        fa: "این مؤدبانه نیست. با «می‌خواستم...» شروع کنید.",
+        en: "Excuse me? “Give me a room”? I'm a receptionist, not a vending machine! Try starting with “I'd like…”.",
+        fa: "ببخشید؟ «یک اتاق به من بدهید»؟ من مسئول پذیرش‌ام، نه دستگاه فروش خودکار! با «می‌خواستم...» شروع کنید.",
       },
     },
     {
@@ -38,8 +38,8 @@ const greetingToBook: ScriptStep = {
       text: { en: "Where is the bathroom?", fa: "سرویس بهداشتی کجاست؟" },
       correct: false,
       feedback: {
-        en: "You came here to book a room.",
-        fa: "شما آمده‌اید اتاق رزرو کنید.",
+        en: "The bathroom? Sure, it's down the hall. But I think you came here to book a room!",
+        fa: "سرویس بهداشتی؟ البته، آخر راهرو است. ولی فکر کنم آمده‌اید اتاق رزرو کنید!",
       },
     },
   ],
@@ -53,12 +53,12 @@ const greetingWithReservation: ScriptStep = {
   },
   hints: [
     {
-      en: "Read your trip notes. Do you already have a room?",
-      fa: "یادداشت‌های سفرتان را بخوانید. آیا از قبل اتاق دارید؟",
+      en: "Read your trip notes. Do you need a new room?",
+      fa: "یادداشت‌های سفرتان را بخوانید. آیا اتاق جدید لازم دارید؟",
     },
     {
-      en: "You already have a reservation, so you do not need to book a new room.",
-      fa: "شما از قبل رزرو دارید، پس لازم نیست اتاق جدید رزرو کنید.",
+      en: "You already have a reservation, so say that. It's the one that starts with “Good morning”. Shh, don't tell my boss I told you this 🤫",
+      fa: "شما از قبل رزرو دارید، پس همین را بگویید. همان که با «Good morning» شروع می‌شود. هیس، به رئیسم نگویید که این را گفتم 🤫",
     },
   ],
   options: [
@@ -69,8 +69,8 @@ const greetingWithReservation: ScriptStep = {
       },
       correct: false,
       feedback: {
-        en: "You already have a reservation. Read your trip notes.",
-        fa: "شما از قبل رزرو دارید. یادداشت‌های سفرتان را بخوانید.",
+        en: "Another room? You really love our motel! But you already have a reservation. Check your trip notes.",
+        fa: "یک اتاق دیگر؟ انگار عاشق متل ما شده‌اید! ولی شما از قبل رزرو دارید. یادداشت‌های سفرتان را ببینید.",
       },
     },
     {
@@ -87,8 +87,8 @@ const greetingWithReservation: ScriptStep = {
       },
       correct: false,
       feedback: {
-        en: "You want to stay at the motel.",
-        fa: "شما می‌خواهید در متل بمانید.",
+        en: "Cancel?! But you just arrived! You want to stay, remember? Check your trip notes.",
+        fa: "لغو؟! تازه رسیده‌اید! شما می‌خواهید بمانید، یادتان است؟ یادداشت‌های سفرتان را ببینید.",
       },
     },
   ],
@@ -106,12 +106,12 @@ const guestsAsk: ScriptStep = {
       fa: "یادداشت‌های سفرتان را ببینید. چه کسی با شما سفر می‌کند؟",
     },
     {
-      en: "Count everyone, including you. You can use words like adults and children.",
-      fa: "همه را بشمارید، از جمله خودتان. می‌توانید از کلماتی مثل بزرگسال و کودک استفاده کنید.",
+      en: "Count everyone, yourself too. Say how many people there are and who they are (adults, children...).",
+      fa: "همه را بشمارید، خودتان هم. بگویید چند نفرید و چه کسانی (بزرگسال، کودک...).",
     },
     {
-      en: 'Write the number and who they are, for example "one adult and one child".',
-      fa: "عدد و نوع افراد را بنویسید، برای مثال «one adult and one child».",
+      en: "Count the people in your notes and write it like “[number] adults and [number] children”. This is basically cheating, but I like you 😉",
+      fa: "افراد یادداشت‌هایتان را بشمارید و این‌طور بنویسید: «[عدد] adults and [عدد] children». این تقریباً تقلب است، ولی من شما را دوست دارم 😉",
     },
   ],
   topics: ["guests"],
@@ -129,8 +129,8 @@ const arrivalAsk: ScriptStep = {
       fa: "روز رسیدن خود را در یادداشت‌های سفرتان پیدا کنید.",
     },
     {
-      en: "Arrive means you come to the motel. Leave means you go home. You need the first day.",
-      fa: "Arrive یعنی به متل می‌رسید. Leave یعنی می‌روید. روز اول را لازم دارید.",
+      en: "Arrive means you come to the motel. Leave means you go home, and that's the wrong one. Fine, fine, there's your answer. Gold star for asking! ⭐",
+      fa: "Arrive یعنی به متل می‌رسید. Leave یعنی می‌روید و آن گزینه اشتباه است. باشه، باشه، این هم جواب. به خاطر پرسیدن یک ستاره طلایی! ⭐",
     },
   ],
 };
@@ -147,8 +147,12 @@ const nightsAsk: ScriptStep = {
       fa: "چه مدت می‌مانید؟ یادداشت‌های سفرتان را ببینید.",
     },
     {
-      en: 'Write a number and the word "nights", for example "four nights".',
-      fa: "یک عدد و کلمه «nights» بنویسید، برای مثال «four nights».",
+      en: "Write a number and the word for the nights of your stay.",
+      fa: "یک عدد و کلمه‌ی مربوط به شب‌های اقامتتان را بنویسید.",
+    },
+    {
+      en: "Copy the number of nights from your notes and write “[number] nights”. Shh, don't tell my boss I told you this 🤫",
+      fa: "تعداد شب‌ها را از یادداشت‌هایتان بردارید و بنویسید «[عدد] nights». هیس، به رئیسم نگویید که این را گفتم 🤫",
     },
   ],
   topics: ["nights"],
@@ -166,8 +170,12 @@ const needsAsk: ScriptStep = {
       fa: "آیا یادداشت‌های سفرتان می‌گوید چیزی در اتاق لازم دارید؟",
     },
     {
-      en: "Say what you need. It could be a bathroom, breakfast, Wi-Fi, or parking.",
-      fa: "بگویید چه چیزی لازم دارید. مثلاً حمام، صبحانه، وای‌فای یا پارکینگ.",
+      en: "It could be a bathroom, breakfast, Wi-Fi, parking, air conditioning, or a TV. Which one is in your notes?",
+      fa: "ممکن است حمام، صبحانه، وای‌فای، پارکینگ، تهویه یا تلویزیون باشد. کدام در یادداشت‌های شماست؟",
+    },
+    {
+      en: "Just write the thing from your notes in a short phrase. This is basically cheating, but I like you 😉",
+      fa: "همان چیزی را که در یادداشت‌هایتان است با یک عبارت کوتاه بنویسید. این تقریباً تقلب است، ولی من شما را دوست دارم 😉",
     },
   ],
   topics: ["facilities"],
@@ -181,12 +189,16 @@ const budgetAsk: ScriptStep = {
   },
   hints: [
     {
-      en: "Find how much money you can spend in your trip notes.",
-      fa: "مبلغی که می‌توانید خرج کنید را در یادداشت‌های سفرتان پیدا کنید.",
+      en: "How much money can you spend? It's in your trip notes.",
+      fa: "چقدر می‌توانید خرج کنید؟ در یادداشت‌های سفرتان است.",
     },
     {
-      en: 'Write the amount and say "per night", for example "90 dollars per night".',
-      fa: "مبلغ را بنویسید و «per night» بگویید، برای مثال «90 dollars per night».",
+      en: "Write the amount of money and say that it's for each night.",
+      fa: "مبلغ را بنویسید و بگویید برای هر شب است.",
+    },
+    {
+      en: "Copy the number from your notes and write “[number] dollars per night”. Okay, I'm basically spoon-feeding you the answer now 😏",
+      fa: "عدد را از یادداشت‌هایتان بردارید و بنویسید «[عدد] dollars per night». خب، الان تقریباً دارم جواب را لقمه می‌کنم برایتان 😏",
     },
   ],
   topics: ["budget"],
@@ -200,12 +212,12 @@ const askPrice: ScriptStep = {
   },
   hints: [
     {
-      en: "You want to know the price. Start with the question words.",
-      fa: "می‌خواهید قیمت را بپرسید. با کلمه‌های پرسشی شروع کنید.",
+      en: "You want to know the price. Which two words start a question about money?",
+      fa: "می‌خواهید قیمت را بپرسید. کدام دو کلمه یک سؤال درباره‌ی پول را شروع می‌کنند؟",
     },
     {
-      en: 'The sentence starts with "How much".',
-      fa: "جمله با «How much» شروع می‌شود.",
+      en: "It starts with “How much” and ends with “per night?”. Fine, fine, there's your answer. Gold star for asking! ⭐",
+      fa: "با «How much» شروع می‌شود و با «per night?» تمام می‌شود. باشه، باشه، این هم جواب. به خاطر پرسیدن یک ستاره طلایی! ⭐",
     },
   ],
   exercise: priceQuestion,
@@ -219,12 +231,12 @@ const offerRoom: ScriptStep = {
   },
   hints: [
     {
-      en: "Read the prices carefully. One is per night and one is the total.",
-      fa: "قیمت‌ها را با دقت بخوانید. یکی برای هر شب است و یکی قیمت کل.",
+      en: "Read the prices carefully. One is for ONE night, and one is for ALL the nights.",
+      fa: "قیمت‌ها را با دقت بخوانید. یکی برای یک شب است و یکی برای همه‌ی شب‌ها.",
     },
     {
-      en: "Choose the polite answer that has the total price.",
-      fa: "پاسخ مؤدبانه‌ای را انتخاب کنید که قیمت کل در آن است.",
+      en: "Say thank you and pick the total price, the one for all the nights. Shh, don't tell my boss I told you this 🤫",
+      fa: "تشکر کنید و قیمت کل را انتخاب کنید، همان که برای همه‌ی شب‌هاست. هیس، به رئیسم نگویید که این را گفتم 🤫",
     },
   ],
   options: [
@@ -235,8 +247,8 @@ const offerRoom: ScriptStep = {
       },
       correct: false,
       feedback: {
-        en: "Check the total price again.",
-        fa: "قیمت کل را دوباره بررسی کنید.",
+        en: "Only ${price}? I wish! That is just one night. You are staying {nights} nights. Check the total again.",
+        fa: "فقط {price} دلار؟ کاش! این قیمت فقط یک شب است. شما {nights} شب می‌مانید. قیمت کل را دوباره ببینید.",
       },
     },
     {
@@ -253,8 +265,8 @@ const offerRoom: ScriptStep = {
       },
       correct: false,
       feedback: {
-        en: "The price is inside your budget.",
-        fa: "قیمت در بودجه شما می‌گنجد.",
+        en: "Too expensive? The price is inside your budget, I promise! Please don't leave. Check your notes.",
+        fa: "گران است؟ قول می‌دهم قیمت در بودجه شما بگنجد! لطفاً نروید. یادداشت‌هایتان را ببینید.",
       },
     },
   ],
@@ -268,12 +280,12 @@ const offerAlternative: ScriptStep = {
   },
   hints: [
     {
-      en: "Read your trip notes again. What do they say if there is no double room?",
-      fa: "یادداشت‌های سفرتان را دوباره بخوانید. اگر اتاق دو نفره نبود، چه می‌گویند؟",
+      en: "Read your trip notes again. What do they say about another room?",
+      fa: "یادداشت‌های سفرتان را دوباره بخوانید. درباره‌ی اتاق دیگر چه می‌گویند؟",
     },
     {
-      en: "Another room is OK for you, so accept the offer politely.",
-      fa: "اتاق دیگر هم برای شما خوب است، پس پیشنهاد را مؤدبانه بپذیرید.",
+      en: "Another room is OK for you, so say yes. It's the one with “Thank you” at the end. This is basically cheating, but I like you 😉",
+      fa: "اتاق دیگر هم برای شما خوب است، پس بله بگویید. همان که آخرش «Thank you» دارد. این تقریباً تقلب است، ولی من شما را دوست دارم 😉",
     },
   ],
   options: [
@@ -284,8 +296,8 @@ const offerAlternative: ScriptStep = {
       },
       correct: false,
       feedback: {
-        en: "Your trip notes say another room is OK.",
-        fa: "یادداشت‌های سفر شما می‌گوید اتاق دیگر هم اشکالی ندارد.",
+        en: "Only a {preferredType} room? I wish I could make one appear! Your trip notes say another room is OK.",
+        fa: "فقط همان اتاق؟ کاش می‌توانستم یکی از هوا بسازم! یادداشت‌های سفر شما می‌گوید اتاق دیگر هم اشکالی ندارد.",
       },
     },
     {
@@ -302,8 +314,8 @@ const offerAlternative: ScriptStep = {
       },
       correct: false,
       feedback: {
-        en: "Room {roomNumber} has what you need. Try accepting it politely.",
-        fa: "اتاق {roomNumber} آنچه لازم دارید را دارد. مؤدبانه بپذیریدش.",
+        en: "Another motel?! You're breaking my heart! 💔 Room {roomNumber} has everything you need. Try saying yes politely.",
+        fa: "متل دیگر؟! دلم را شکستید! 💔 اتاق {roomNumber} همه‌ی چیزهایی که لازم دارید را دارد. مؤدبانه بگویید بله.",
       },
     },
   ],
@@ -321,8 +333,12 @@ const mismatchGuests: ScriptStep = {
       fa: "یادداشت‌های سفرتان را ببینید. واقعاً چند نفر می‌آیند؟",
     },
     {
-      en: "Count yourself too. Write the number and who is with you.",
-      fa: "خودتان را هم بشمارید. عدد و افرادی که با شما هستند را بنویسید.",
+      en: "Count yourself too. Write the number of people and who they are (adults, children...).",
+      fa: "خودتان را هم بشمارید. تعداد افراد و اینکه چه کسانی هستند (بزرگسال، کودک...) را بنویسید.",
+    },
+    {
+      en: "Count the people in your notes and write “[number] adults and [number] children”. Okay, I'm basically spoon-feeding you the answer now 😏",
+      fa: "افراد یادداشت‌هایتان را بشمارید و بنویسید «[عدد] adults and [عدد] children». خب، الان تقریباً دارم جواب را لقمه می‌کنم برایتان 😏",
     },
   ],
   topics: ["guests"],
@@ -336,12 +352,12 @@ const noRoom: ScriptStep = {
   },
   hints: [
     {
-      en: "The motel has no room for your family. This is not the receptionist's fault.",
-      fa: "متل اتاقی برای خانواده شما ندارد. این تقصیر مسئول پذیرش نیست.",
+      en: "The motel can't help this time, and that's not the receptionist's fault. What do you say?",
+      fa: "این بار متل نمی‌تواند کمک کند و این تقصیر مسئول پذیرش نیست. چه می‌گویید؟",
     },
     {
-      en: "Stay polite and thank the receptionist, even when the answer is no.",
-      fa: "مؤدب بمانید و از مسئول پذیرش تشکر کنید، حتی وقتی جواب منفی است.",
+      en: "Stay polite and thank the receptionist. It's the one with “Thank you” in it. Shh, don't tell my boss I told you this 🤫",
+      fa: "مؤدب بمانید و از مسئول پذیرش تشکر کنید. همان که «Thank you» دارد. هیس، به رئیسم نگویید که این را گفتم 🤫",
     },
   ],
   options: [
@@ -349,8 +365,8 @@ const noRoom: ScriptStep = {
       text: { en: "Then give me two rooms!", fa: "پس دو اتاق به من بدهید!" },
       correct: false,
       feedback: {
-        en: "Be polite. The motel cannot make a bigger room.",
-        fa: "مؤدب باشید. متل نمی‌تواند اتاق بزرگ‌تری بسازد.",
+        en: "Two rooms? I wish I had a magic wand! Please stay polite. I'm on your side!",
+        fa: "دو اتاق؟ کاش یک عصای جادویی داشتم! لطفاً مؤدب بمانید. من طرف شما هستم!",
       },
     },
     {
@@ -364,8 +380,8 @@ const noRoom: ScriptStep = {
       text: { en: "That is a terrible motel!", fa: "این متل افتضاح است!" },
       correct: false,
       feedback: {
-        en: "Stay polite, even when the answer is no.",
-        fa: "حتی وقتی جواب منفی است، مؤدب بمانید.",
+        en: "Terrible?! Ouch, my feelings! Please stay polite, even when the answer is no.",
+        fa: "افتضاح؟! آخ، دلم شکست! لطفاً حتی وقتی جواب منفی است، مؤدب بمانید.",
       },
     },
   ],
